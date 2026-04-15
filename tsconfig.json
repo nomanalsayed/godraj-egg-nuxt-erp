@@ -1,31 +1,32 @@
 {
-  "extends": "./.nuxt/tsconfig.json",
   "compilerOptions": {
-    "module": "ESNext",
-    "types": [
-      "vue",
-      "@nuxt/types",
-      "@nuxtjs/tailwindcss",
-      "node"
-    ],
-    "target": "ES2022",
-    "strict": true,
-    "skipLibCheck": true,
     "baseUrl": ".",
     "paths": {
-      "#utils/auth": ["./server/utils/auth.ts"],
-      "#utils/db": ["./server/utils/db.ts"],
-      "~/*": ["./*"],
-      "@/*": ["./*"],
-      "~~/*": ["./*"],
-      "@@/*": ["./*"]
+      "@/*": ["./*"]
     },
-    "lib": ["ES2015"],
-    "moduleResolution": "node",
+    "target": "ES2017",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
     "esModuleInterop": true,
-    "resolveJsonModule": true
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "preserve",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": ["./*"],
+      "@components/*": ["./components/*"]
+    }
   },
-  "include": [
-    "types/index.d.ts"
-  ]
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+  "exclude": ["node_modules"]
 }

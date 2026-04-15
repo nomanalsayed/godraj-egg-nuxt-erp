@@ -1,92 +1,107 @@
-# Edit Standards (LIRM) Rebuild Plan
+# Godrej Egg Forecasting Modernization Plan (v0.2)
 
-## 1️⃣ Overview
-**Purpose:** Enable editing of Layer In Rearing & Maturity (LIRM) data per week with proper access controls and data synchronization.
+## 1. Objective
+Evolve experimental system to support:
+- Unit & House-level forecasting
+- CSV + SQLite hybrid storage
+- Async forecasting tasks
+- Stable API contracts
 
-**Access Modes:**
-- Admin: Full edit capabilities
-- Planner/Viewer: Read-only access
+## 2. Implementation Milestones
 
-**Data Sources:**
-- `GET /api/standards/week/{week}`
-- `PUT /api/standards/week/{week}`
-- `POST /api/standards/import` (CSV bulk update)
-
-## 2️⃣ UI/UX Design
-### Component Structure
-| Component | Description |
-|-----------|-------------|
-| `StandardsPage.vue` | Main view with week list and Edit Standards button |
-| `EditStandardsSingle.vue` | Single-week editor with navigation and save functionality |
-| `StandardsImport.vue` | CSV upload/validation sidebar (optional) |
-
-### User Flow
-1. Click "Edit Standards" → Opens week 1 editor
-2. API loads week data into form fields
-3. Edit values → Click "Save"
-4. System:
-   - Sends PUT request
-   - Shows success toast
-   - Enables navigation only after save
-
-## 3️⃣ Data Flow
-```
-+-------------------+
-|  /api/standards   | ← CSV Import / Bulk Fetch
-+---------+---------+
-          |
-          ↓
-  /api/standards/week/{week}
-    ↑             ↓
-  (GET)       (PUT)
-          Frontend: EditStandardsSingle.vue
+### 🧩 Milestone 1: Data Model Foundation (5-6 days)
+```markdown
+| Task | Description | Est. (days) |
+|------|-------------|------------|
+| 1.1  | Design DB schema (Unit, House, Placement tables) | 1 |
+| 1.2  | Create CSV migration script | 1 |
+| 1.3  | Build CRUD API endpoints | 1 |
+| 1.4  | Add placement validation logic | 1 |
+| 1.5  | Frontend unit/house listing | 2 |
 ```
 
-## 4️⃣ Frontend Logic
-**Key Features:**
-- Week navigation (prev/next + dropdown)
-- Dirty state protection
-- RBAC-driven UI elements
-- Toast notifications
-
-**Implementation:**
-```vue
-<script setup>
-import { ref, onMounted, watch } from '#imports'
-// API handling and state management
-</script>
+### 💾 Milestone 2: Hybrid Storage (4-5 days)
+```markdown
+| Task | Description | Est. (days) |
+|------|-------------|------------|
+| 2.1  | SQLModel integration | 1 |
+| 2.2  | CSV import/export endpoints | 1 |
+| 2.3  | Forecast caching system | 1 |
+| 2.4  | CLI sync command | 1 |
+| 2.5  | Manual testing | 1 |
 ```
 
-## 5️⃣ Backend Updates
-**Endpoints:**
-- Add RBAC middleware to:
-  ```ts
-  export default defineEventHandler(async (event) => {
-    await checkRole(event, ['admin', 'planner', 'viewer'])
-  })
-  ```
-- Validation:
-  - Field type checks
-  - Week range validation (1-71)
-  - Error handling with user-friendly messages
+### ⚙️ Milestone 3: Async Forecasting (6-7 days)
+```markdown
+| Task | Description | Est. (days) |
+|------|-------------|------------|
+| 3.1  | Engine modularization | 1 |
+| 3.2  | RQ job queue setup | 1 |
+| 3.3  | Job status API | 1 |
+| 3.4  | Performance profiling | 1 |
+| 3.5  | Frontend progress UI | 2 |
+| 3.6  | Validation runs | 1 |
+```
 
-## 6️⃣ Testing & Verification
-| Role | Permissions |
-|------|-------------|
-| Admin | Full edit access |
-| Planner | Read-only |
-| Viewer | Hidden button |
+## 3. Updated Roadmap
+```mermaid
+gantt
+    title Modernization Timeline
+    dateFormat  YYYY-MM-DD
+    section Data Model
+    DB Schema        :milestone1, 2025-10-21, 5d
+    section Storage
+    Hybrid System    :milestone2, after milestone1, 5d
+    section Engine
+    Async Processing :milestone3, after milestone2, 7d
+    section Validation
+    Accuracy Checks  :2025-11-15, 3d
+```
 
-**Test Checklist:**
-- [ ] Button opens editor
-- [ ] Week data loads correctly
-- [ ] Save triggers PUT
-- [ ] Navigation blocking works
-- [ ] CSV import updates all weeks
+## 4. Success Metrics
+- Maintain ±5% forecast accuracy
+- Reduce CSV re-uploads by 50%
+- Achieve <2min async job completion
+- 90% planner UI satisfaction
 
-## 7️⃣ Deliverables
-- This plan document
-- Implemented components:
-  - `/pages/standards/index.vue`
-  - `/pages/standards/edit/week/[week].vue`
-- Updated backend endpoints
+## 5. Estimated Effort
+**Total**: ~27 days (5-6 weeks for 1-2 developers)
+| 2.4  | CLI sync command | 1 |
+| 2.5  | Manual testing | 1 |
+```
+
+### ⚙️ Milestone 3: Async Forecasting (6-7 days)
+```markdown
+| Task | Description | Est. (days) |
+|------|-------------|------------|
+| 3.1  | Engine modularization | 1 |
+| 3.2  | RQ job queue setup | 1 |
+| 3.3  | Job status API | 1 |
+| 3.4  | Performance profiling | 1 |
+| 3.5  | Frontend progress UI | 2 |
+| 3.6  | Validation runs | 1 |
+```
+
+## 3. Updated Roadmap
+```mermaid
+gantt
+    title Modernization Timeline
+    dateFormat  YYYY-MM-DD
+    section Data Model
+    DB Schema        :milestone1, 2025-10-21, 5d
+    section Storage
+    Hybrid System    :milestone2, after milestone1, 5d
+    section Engine
+    Async Processing :milestone3, after milestone2, 7d
+    section Validation
+    Accuracy Checks  :2025-11-15, 3d
+```
+
+## 4. Success Metrics
+- Maintain ±5% forecast accuracy
+- Reduce CSV re-uploads by 50%
+- Achieve <2min async job completion
+- 90% planner UI satisfaction
+
+## 5. Estimated Effort
+**Total**: ~27 days (5-6 weeks for 1-2 developers)

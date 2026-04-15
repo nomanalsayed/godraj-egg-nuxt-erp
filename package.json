@@ -1,45 +1,69 @@
 {
-  "name": "nuxt-godrej-egg",
-  "type": "module",
+  "name": "free-nextjs-admin-dashboard",
+  "version": "2.0.2",
   "private": true,
   "scripts": {
-    "dev": "npm run init-db && nuxt dev",
-    "build": "nuxt build",
-    "generate": "nuxt generate",
-    "preview": "nuxt preview",
-    "postinstall": "nuxt prepare",
-    "lint": "eslint .",
-    "init-db": "ts-node scripts/init-db.ts",
-    "typecheck": "vue-tsc --noEmit"
-  },
-  "imports": {
-    "#utils/db": "./server/utils/db.ts"
+    "dev": "concurrently \"npm:dev:frontend\" \"npm:dev:backend\"",
+    "dev:frontend": "next dev",
+    "dev:backend": "npm run start --prefix new-backend",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
   },
   "dependencies": {
-    "apexcharts": "^5.3.5",
-    "axios": "^1.12.2",
-    "better-sqlite3": "^12.4.1",
-    "chart.js": "^4.5.1",
-    "nuxt": "^4.1.3",
-    "papaparse": "^5.5.3",
-    "vue": "^3.5.22",
-    "vue-chartjs": "^5.3.2",
-    "vue-router": "^4.5.1",
-    "vue3-apexcharts": "^1.9.0"
+    "@fullcalendar/core": "^6.1.15",
+    "@fullcalendar/daygrid": "^6.1.15",
+    "@fullcalendar/interaction": "^6.1.15",
+    "@fullcalendar/list": "^6.1.15",
+    "@fullcalendar/react": "^6.1.15",
+    "@fullcalendar/timegrid": "^6.1.15",
+    "@radix-ui/react-dropdown-menu": "^2.1.16",
+    "@radix-ui/react-slot": "^1.2.3",
+    "@react-jvectormap/core": "^1.0.4",
+    "@react-jvectormap/world": "^1.1.2",
+    "@tailwindcss/forms": "0.5.9",
+    "@tailwindcss/postcss": "^4.1.14",
+    "apexcharts": "^4.3.0",
+    "autoprefixer": "10.4.21",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "concurrently": "^9.2.1",
+    "flatpickr": "^4.6.13",
+    "lucide-react": "^0.546.0",
+    "next": "15.2.3",
+    "next-themes": "^0.4.6",
+    "react": "^19.0.0",
+    "react-apexcharts": "^1.7.0",
+    "react-dnd": "^16.0.1",
+    "react-dnd-html5-backend": "^16.0.1",
+    "react-dom": "^19.0.0",
+    "react-dropzone": "^14.3.5",
+    "swiper": "^11.2.0",
+    "tailwind-merge": "^2.6.0",
+    "tailwindcss-animate": "^1.0.7",
+    "tw-animate-css": "^1.4.0"
   },
   "devDependencies": {
-    "@nuxt/typescript-build": "^3.0.2",
-    "@nuxtjs/eslint-config-typescript": "^12.1.0",
-    "@nuxtjs/tailwindcss": "^6.14.0",
-    "@types/better-sqlite3": "^7.6.13",
-    "@types/node": "^24.8.0",
-    "@types/papaparse": "^5.3.16",
-    "eslint": "^8.57.1",
-    "ts-node": "^10.9.2",
-    "tsconfig-paths": "^4.2.0",
-    "tsup": "^8.5.0",
-    "typescript": "^5.9.3",
-    "undici-types": "^7.16.0",
-    "vue-tsc": "^3.1.1"
+    "@eslint/eslintrc": "^3",
+    "@svgr/webpack": "^8.1.0",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/react-transition-group": "^4.4.12",
+    "eslint": "^9",
+    "eslint-config-next": "15.1.3",
+    "postcss": "8.5.6",
+    "tailwindcss": "^4.1.14",
+    "typescript": "^5"
+  },
+  "overrides": {
+    "@react-jvectormap/core": {
+      "react": "^16.8.0 || ^17 || ^18 || ^19",
+      "react-dom": "^16.8.0 || ^17 || ^18 || ^19"
+    },
+    "@react-jvectormap/world": {
+      "react": "^16.8.0 || ^17 || ^18 || ^19",
+      "react-dom": "^16.8.0 || ^17 || ^18 || ^19"
+    }
   }
 }

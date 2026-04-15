@@ -4,7 +4,7 @@
       <div class="flex justify-between items-center">
         <div>
           <h1 class="text-3xl font-bold mb-2">{{ house.label }}</h1>
-          <p class="text-lg text-gray-500 mb-4">Unit: {{ unit.name }}</p>
+          <p class="text-lg text-gray-500 mb-4">Unit: {{ unit?.name }}</p>
           <span :class="statusBadge(house.status)" class="px-2 py-1 text-xs font-semibold rounded-full">{{ house.status }}</span>
         </div>
         <div class="flex gap-4">
@@ -62,9 +62,20 @@
         </div>
         <div class="mt-6 flex justify-end gap-3">
           <button @click="showEditHouseModal = false" class="btn btn-secondary">Cancel</button>
-          <button @click="handleSaveHouse" class="btn btn-primary">Save</button>
+          <button @click="handleSaveHouse" class="btn btn-primary" :disabled="saving">
+            <span v-if="saving">Saving...</span>
+            <span v-else>Save</span>
+          </button>
         </div>
       </div>
+    </div>
+
+    <!-- Success/Error Toasts -->
+    <div v-if="showSuccess" class="fixed bottom-4 right-4 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg">
+      ✓ Changes saved successfully
+    </div>
+    <div v-if="showError" class="fixed bottom-4 right-4 bg-red-500 text-white px-4 py-2 rounded-lg shadow-lg">
+      ✗ Failed to save changes
     </div>
 
   </div>
@@ -73,6 +84,8 @@
 <script setup lang="ts">
 import { ref, onMounted, computed, reactive } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useHead } from '@vueuse/head'
+import { $fetch } from 'ohmyfetch'
 
 interface Unit {
   id: string;
@@ -95,6 +108,9 @@ const houseId = route.params.houseId as string
 const house = ref<House | null>(null)
 const unit = ref<Unit | null>(null)
 const showEditHouseModal = ref(false)
+const saving = ref(false)
+const showSuccess = ref(false)
+const showError = ref(false)
 
 const houseForm = reactive<Partial<House>>({
   label: '',
@@ -129,12 +145,19 @@ const openEditHouseModal = () => {
 }
 
 const handleSaveHouse = async () => {
+  saving.value = true
   try {
     await $fetch(`/api/houses/${houseId}`, { method: 'PUT', body: houseForm })
     showEditHouseModal.value = false
-    fetchHouseDetails()
+    showSuccess.value = true
+    setTimeout(() => showSuccess.value = false, 3000)
+    await fetchHouseDetails()
   } catch (e) {
     console.error('Save failed', e)
+    showError.value = true
+    setTimeout(() => showError.value = false, 3000)
+  } finally {
+    saving.value = false
   }
 }
 

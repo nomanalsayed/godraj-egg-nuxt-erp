@@ -51,51 +51,56 @@
     </div>
 
     <!-- Add/Edit House Modal -->
-    <div v-if="showHouseModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-      <div class="bg-white rounded-lg p-6 max-w-md w-full">
-        <h3 class="text-xl font-bold mb-4">{{ isCreateMode ? 'Add New House' : 'Edit House' }}</h3>
-        <div class="space-y-4">
-          <div>
-            <label class="block text-sm font-medium text-gray-700">Label</label>
-            <input v-model="houseForm.label" type="text" class="form-input" />
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-gray-700">Unit</label>
-            <select v-model="houseForm.unit_id" class="form-select" :disabled="isEditMode">
-              <option v-for="unit in units" :key="unit.id" :value="unit.id">{{ unit.name }}</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-gray-700">Capacity (PS)</label>
-            <input v-model.number="houseForm.capacity_ps" type="number" class="form-input" />
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-gray-700">Status</label>
-            <select v-model="houseForm.status" class="form-select">
-              <option value="available">Available</option>
-              <option value="running">Running</option>
-              <option value="closed">Closed</option>
-              <option value="maintenance">Maintenance</option>
-            </select>
-          </div>
+    <reusable-modal :show="showHouseModal" :title="isCreateMode ? 'Add New House' : 'Edit House'" @close="showHouseModal = false">
+      <div v-if="showSuccessMessage" class="text-center py-12">
+        <svg class="w-16 h-16 mx-auto text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <h3 class="text-2xl font-bold mt-4">House Saved!</h3>
+        <p class="text-gray-600 mt-2">The house information has been updated successfully.</p>
+      </div>
+      <div v-else class="grid grid-cols-2 gap-6">
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Label</label>
+          <input v-model="houseForm.label" type="text" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm py-2 px-3" />
         </div>
-        <div class="mt-6 flex justify-end gap-3">
-          <button @click="showHouseModal = false" class="btn btn-secondary">Cancel</button>
-          <button @click="handleSaveHouse" class="btn btn-primary">Save</button>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Unit</label>
+          <select v-model="houseForm.unit_id" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm py-2 px-3" :disabled="!isCreateMode">
+            <option v-for="unit in units" :key="unit.id" :value="unit.id">{{ unit.name }}</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Capacity (PS)</label>
+          <input v-model.number="houseForm.capacity_ps" type="number" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm py-2 px-3" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Status</label>
+          <select v-model="houseForm.status" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm py-2 px-3">
+            <option value="available">Available</option>
+            <option value="running">Running</option>
+            <option value="closed">Closed</option>
+            <option value="maintenance">Maintenance</option>
+          </select>
         </div>
       </div>
-    </div>
+      <template #footer>
+        <div v-if="!showSuccessMessage">
+          <button @click="showHouseModal = false" class="btn bg-gray-200 text-gray-700 hover:bg-gray-300">Cancel</button>
+          <button @click="handleSaveHouse" class="btn btn-primary" :disabled="isLoading">
+            <span v-if="isLoading">Saving...</span>
+            <span v-else>Save Changes</span>
+          </button>
+        </div>
+      </template>
+    </reusable-modal>
 
-    <!-- Feedback Message -->
-    <div v-if="showFeedback" class="fixed bottom-4 right-4 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg">
-      House saved successfully!
-    </div>
+
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted, computed, reactive } from 'vue'
 import { useRouter } from 'vue-router'
+import ReusableModal from '~/components/ReusableModal.vue'
 
 interface Unit {
   id: string;
@@ -139,7 +144,10 @@ const houseForm = reactive<Partial<House>>({
   status: 'available'
 })
 
-const showFeedback = ref(false)
+
+const isLoading = ref(false)
+const showSuccessMessage = ref(false)
+
 
 const fetchHouses = async () => {
   try {
@@ -177,7 +185,8 @@ onMounted(() => {
 
 const openAddHouseModal = () => {
   isCreateMode.value = true
-  Object.assign(houseForm, { unit_id: '', label: '', capacity_ps: 0, status: 'available' })
+  Object.assign(houseForm, { id: undefined, unit_id: '', label: '', capacity_ps: 0, status: 'available' })
+  showSuccessMessage.value = false
   showHouseModal.value = true
 }
 
@@ -189,10 +198,12 @@ const openEditHouseModal = (house: House) => {
   houseForm.label = house.label
   houseForm.capacity_ps = house.capacity_ps
   houseForm.status = house.status
+  showSuccessMessage.value = false
   showHouseModal.value = true
 }
 
 const handleSaveHouse = async () => {
+  isLoading.value = true
   try {
     const url = isCreateMode.value ? '/api/houses' : `/api/houses/${houseForm.id}`
     const method = isCreateMode.value ? 'POST' : 'PUT'
@@ -207,13 +218,15 @@ const handleSaveHouse = async () => {
       }
     }
 
-    showHouseModal.value = false
-    showFeedback.value = true
+    showSuccessMessage.value = true
     setTimeout(() => {
-      showFeedback.value = false
-    }, 3000)
+      showHouseModal.value = false
+      showSuccessMessage.value = false // Reset for next time
+    }, 2000)
   } catch (e) {
     console.error('Save failed', e)
+  } finally {
+    isLoading.value = false
   }
 }
 

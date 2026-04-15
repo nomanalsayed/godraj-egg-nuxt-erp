@@ -1,0 +1,103 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum UnitStatus {
+  ACTIVE
+  INACTIVE
+  MAINTENANCE
+}
+
+model FarmUnit {
+  id      String     @id @default(cuid())
+  name    String     @unique
+  status  UnitStatus
+  houses  House[]
+  placements Placement[]
+}
+
+enum HouseStatus {
+  VACANT
+  OCCUPIED
+  CLEANING
+}
+
+model House {
+  id          String      @id @default(cuid())
+  unit        FarmUnit?   @relation(fields: [unitId], references: [id])
+  unitId      String?
+  house_number Int
+  label       String
+  capacity_ps Int
+  status      HouseStatus?
+  placements  Placement[]
+  @@unique([unitId, house_number])
+}
+
+enum PlacementStatus {
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+model Placement {
+  id                  String           @id @default(cuid())
+  unit                FarmUnit?        @relation(fields: [unitId], references: [id])
+  unitId              String?
+  house               House?           @relation(fields: [houseId], references: [id])
+  houseId             String?
+  ps_quantity_planned Int
+  ps_quantity_actual  Int?
+  date_in             DateTime
+  date_lay            DateTime?
+  date_cull           DateTime?
+  date_ready_next     DateTime?
+  gap_weeks           Int?
+  remarks             String?
+  origin              String?
+  status              PlacementStatus
+  fiscal_year         String
+  @@index([date_in])
+  @@index([fiscal_year])
+}
+
+model Standard {
+  id          Int             @id @default(autoincrement())
+  week        Int             @unique
+  male        Float?
+  female      Float?
+  depletion   Float?
+  livability  Float?
+  hand_wk_he  Float?
+  he_w_b      Float?
+  hhhe_cumm   Float?
+  avg_fem     Float?
+  m_house_ps  Float?
+  select_he   Float?
+  hhhe_ps1    Float?
+  hhhe_ps2    Float?
+  cumm_depl   Float?
+  lirm1       Float?
+  lirm2       Float?
+  lirm3       Float?
+  parentStocks ParentStock[]  @relation("StandardParentStock")
+  @@index([week])
+}
+
+model ParentStock {
+  id         Int      @id @default(autoincrement())
+  age        Int
+  week_date  DateTime
+  birds      Int?
+  production Int?
+  created_at DateTime @default(now())
+  standard   Standard? @relation("StandardParentStock", fields: [standardWeek], references: [week])
+  standardWeek Int?
+  @@index([week_date])
+}

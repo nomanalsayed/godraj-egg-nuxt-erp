@@ -46,9 +46,6 @@
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Birds
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Type
-              </th>
             </tr>
           </thead>
           <tbody class="bg-white divide-y divide-gray-200">
@@ -61,9 +58,6 @@
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                 {{ stock.birds?.toLocaleString() || 0 }}
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                {{ stock.stock_type }}
               </td>
             </tr>
           </tbody>
@@ -111,46 +105,66 @@
 </template>
 
 <script setup lang="ts">
-const { data: stockData } = await useFetch<{ data: ParentStock[] }>('/api/parent-stock')
+import { ref, computed, onMounted } from 'vue';
+import axios from 'axios';
 
-const pageSize = 20
-const currentPage = ref(1)
+interface ParentStock {
+  id: number;
+  age: number;
+  week_date: string;
+  birds: number | null;
+  production: number | null;
+  created_at: string;
+}
 
-const parentStock = computed(() => stockData.value?.data || [])
+const stockData = ref<ParentStock[]>([]);
+const pageSize = 20;
+const currentPage = ref(1);
+
+onMounted(async () => {
+  try {
+    const response = await axios.get('http://localhost:3001/parent-stock');
+    stockData.value = response.data;
+  } catch (error) {
+    console.error('Error fetching parent stock data:', error);
+  }
+});
+
+const parentStock = computed(() => stockData.value || []);
 
 const totalParentStock = computed(() => {
-  return parentStock.value.reduce((sum: number, item: any) => sum + (item.birds || 0), 0)
-})
+  return parentStock.value.reduce((sum: number, item: any) => sum + (item.birds || 0), 0);
+});
 
 const activeFlocks = computed(() => {
-  const uniqueAges = new Set(parentStock.value.map((item: any) => item.age))
-  return uniqueAges.size
-})
+  const uniqueAges = new Set(parentStock.value.map((item: any) => item.age));
+  return uniqueAges.size;
+});
 
 const latestWeek = computed(() => {
-  if (parentStock.value.length === 0) { return 'N/A' }
-  const dates = parentStock.value.map((item: any) => item.week_date).filter(Boolean)
-  return dates.length > 0 ? dates[dates.length - 1] : 'N/A'
-})
+  if (parentStock.value.length === 0) { return 'N/A'; }
+  const dates = parentStock.value.map((item: any) => item.week_date).filter(Boolean);
+  return dates.length > 0 ? dates[dates.length - 1] : 'N/A';
+});
 
-const displayedStock = computed<Stock[]>(() => {
-  return parentStock.value.slice(0, currentPage.value * pageSize)
-})
+const displayedStock = computed(() => {
+  return parentStock.value.slice(0, currentPage.value * pageSize);
+});
 
-const totalRecords = computed(() => parentStock.value.length)
+const totalRecords = computed(() => parentStock.value.length);
 
 const hasMore = computed(() => {
-  return displayedStock.value.length < totalRecords.value
-})
+  return displayedStock.value.length < totalRecords.value;
+});
 
 const loadMore = () => {
-  currentPage.value++
-}
+  currentPage.value++;
+};
 
 useHead({
   title: 'Godrej Egg Production Forecasting',
   meta: [
-    { name: 'description', content: 'Egg production forecasting and analytics dashboard' }
-  ]
-})
+    { name: 'description', content: 'Egg production forecasting and analytics dashboard' },
+  ],
+});
 </script>

@@ -42,33 +42,41 @@
     </div>
 
     <!-- Add/Edit Unit Modal -->
-    <div v-if="showUnitModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-      <div class="bg-white rounded-lg p-6 max-w-md w-full">
-        <h3 class="text-xl font-bold mb-4">{{ isCreateMode ? 'Add New Unit' : 'Edit Unit' }}</h3>
-        <div class="space-y-4">
-          <div>
-            <label class="block text-sm font-medium text-gray-700">Unit Name</label>
-            <input v-model="unitForm.name" type="text" class="form-input" />
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-gray-700">Status</label>
-            <select v-model="unitForm.status" class="form-select">
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
-            </select>
-          </div>
+    <reusable-modal :show="showUnitModal" :title="isCreateMode ? 'Add New Unit' : 'Edit Unit'" @close="showUnitModal = false">
+      <div v-if="showSuccessMessage" class="text-center py-12">
+        <svg class="w-16 h-16 mx-auto text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <h3 class="text-2xl font-bold mt-4">Unit Saved!</h3>
+        <p class="text-gray-600 mt-2">The unit information has been updated successfully.</p>
+      </div>
+      <div v-else class="grid grid-cols-2 gap-6">
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Unit Name</label>
+          <input v-model="unitForm.name" type="text" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm py-2 px-3" />
         </div>
-        <div class="mt-6 flex justify-end gap-3">
-          <button @click="showUnitModal = false" class="btn btn-secondary">Cancel</button>
-          <button @click="handleSaveUnit" class="btn btn-primary">Save</button>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Status</label>
+          <select v-model="unitForm.status" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm py-2 px-3">
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
         </div>
       </div>
-    </div>
+      <template #footer>
+        <div v-if="!showSuccessMessage">
+          <button @click="showUnitModal = false" class="btn bg-gray-200 text-gray-700 hover:bg-gray-300">Cancel</button>
+          <button @click="handleSaveUnit" class="btn btn-primary" :disabled="isLoading">
+            <span v-if="isLoading">Saving...</span>
+            <span v-else>Save Changes</span>
+          </button>
+        </div>
+      </template>
+    </reusable-modal>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted, reactive, computed } from 'vue'
+import ReusableModal from '~/components/ReusableModal.vue'
 
 interface Unit {
   id: string;
@@ -95,6 +103,8 @@ const unitForm = reactive<Partial<Unit>>({
   name: '',
   status: 'active'
 })
+const isLoading = ref(false)
+const showSuccessMessage = ref(false)
 
 const fetchUnits = async () => {
   try {
@@ -110,6 +120,7 @@ onMounted(fetchUnits)
 const openAddUnitModal = () => {
   isCreateMode.value = true
   Object.assign(unitForm, { name: '', status: 'active' })
+  showSuccessMessage.value = false
   showUnitModal.value = true
 }
 
@@ -120,18 +131,19 @@ const openEditUnitModal = (unit: Unit) => {
   } catch (e) {
     console.error('Error in openEditUnitModal:', e)
   }
+  showSuccessMessage.value = false
   showUnitModal.value = true
 }
 
 const handleSaveUnit = async () => {
+  isLoading.value = true
   try {
     const url = isCreateMode.value ? '/api/units' : `/api/units/${unitForm.id}`
     const method = isCreateMode.value ? 'POST' : 'PUT'
     const response = await $fetch<{ data: Unit }>(url, { method, body: unitForm })
-    console.log('response:', response)
 
     if (isCreateMode.value) {
-      units.value = [...units.value, response.data]
+      units.value.push(response.data)
     } else {
       const index = units.value.findIndex(u => u.id === response.data.id)
       if (index !== -1) {
@@ -139,9 +151,15 @@ const handleSaveUnit = async () => {
       }
     }
 
-    showUnitModal.value = false
+    showSuccessMessage.value = true
+    setTimeout(() => {
+      showUnitModal.value = false
+      showSuccessMessage.value = false // Reset for next time
+    }, 2000)
   } catch (e) {
     console.error('Save failed', e)
+  } finally {
+    isLoading.value = false
   }
 }
 

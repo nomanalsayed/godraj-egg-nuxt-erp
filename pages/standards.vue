@@ -65,40 +65,43 @@
       </div>
     </div>
 
-    <!-- Edit/Add Modal -->
-    <div v-if="showWeekEditModal && editingWeekData" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-      <div class="bg-white rounded-lg p-6 max-w-4xl w-full max-h-[90vh] overflow-y-auto">
-        <div class="flex justify-between items-center mb-4">
-          <h3 class="text-xl font-bold">{{ isCreateMode ? 'Add New Week' : 'Edit Week ' + editingWeekData.week }}</h3>
-          <button class="text-gray-500 hover:text-gray-700" @click="showWeekEditModal = false">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
-          </button>
+    <reusable-modal :show="showWeekEditModal" :title="modalTitle" @close="showWeekEditModal = false">
+      <div v-if="editingWeekData">
+        <div v-if="showSuccessMessage" class="text-center py-12">
+          <svg class="w-16 h-16 mx-auto text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          <h3 class="text-2xl font-bold mt-4">Week Saved!</h3>
+          <p class="text-gray-600 mt-2">The week information has been updated successfully.</p>
         </div>
-        <div class="grid grid-cols-2 gap-4">
-            <div><label class="block text-sm font-medium text-gray-700">Week</label><input v-model.number="editingWeekData.week" type="number" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm py-2 px-3 bg-gray-100" :disabled="!isCreateMode" /></div>
-            <div><label class="block text-sm font-medium text-gray-700">Male</label><input v-model.number="editingWeekData.male" type="number" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm py-2 px-3" /></div>
-            <div><label class="block text-sm font-medium text-gray-700">Female</label><input v-model.number="editingWeekData.female" type="number" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm py-2 px-3" /></div>
-            <div><label class="block text-sm font-medium text-gray-700">Avg Fem</label><input v-model.number="editingWeekData.avg_fem" type="number" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm py-2 px-3" /></div>
-            <div><label class="block text-sm font-medium text-gray-700">M House PS %</label><input v-model.number="editingWeekData.m_house_ps" type="number" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm py-2 px-3" /></div>
-            <div><label class="block text-sm font-medium text-gray-700">Select HE %</label><input v-model.number="editingWeekData.select_he" type="number" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm py-2 px-3" /></div>
-            <div><label class="block text-sm font-medium text-gray-700">HHHE PS1</label><input v-model.number="editingWeekData.hhhe_ps1" type="number" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm py-2 px-3" /></div>
-            <div><label class="block text-sm font-medium text-gray-700">HHHE PS2</label><input v-model.number="editingWeekData.hhhe_ps2" type="number" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm py-2 px-3" /></div>
-            <div><label class="block text-sm font-medium text-gray-700">Depletion %</label><input v-model.number="editingWeekData.depletion" type="number" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm py-2 px-3" /></div>
-            <div><label class="block text-sm font-medium text-gray-700">Cumm Depl %</label><input v-model.number="editingWeekData.cumm_depl" type="number" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm py-2 px-3" /></div>
-            <div><label class="block text-sm font-medium text-gray-700">Livability %</label><input v-model.number="editingWeekData.livability" type="number" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm py-2 px-3" /></div>
-            <div><label class="block text-sm font-medium text-gray-700">Hand Wk HE</label><input v-model.number="editingWeekData.hand_wk_he" type="number" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm py-2 px-3" /></div>
-            <div><label class="block text-sm font-medium text-gray-700">HE/W/B</label><input v-model.number="editingWeekData.he_w_b" type="number" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm py-2 px-3" /></div>
-            <div><label class="block text-sm font-medium text-gray-700">HHHE Cumulative</label><input v-model.number="editingWeekData.hhhe_cumm" type="number" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm py-2 px-3" /></div>
-        </div>
-        <div class="mt-6 flex justify-between items-center">
-            <button v-if="!isCreateMode" @click="deleteWeek" class="btn bg-red-600 hover:bg-red-700">Delete</button>
-            <div class="flex justify-end gap-3 flex-grow">
-                <button class="btn bg-gray-200 text-gray-700 hover:bg-gray-300" @click="showWeekEditModal = false">Cancel</button>
-                <button class="btn btn-primary" @click="saveWeek">Save Changes</button>
-            </div>
+        <div v-else class="grid grid-cols-2 gap-4">
+          <div><label class="block text-sm font-medium text-gray-700">Week</label><input v-model.number="editingWeekData.week" type="number" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm py-2 px-3 bg-gray-100" :disabled="!isCreateMode" /></div>
+          <div><label class="block text-sm font-medium text-gray-700">Male</label><input v-model.number="editingWeekData.male" type="number" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm py-2 px-3" /></div>
+          <div><label class="block text-sm font-medium text-gray-700">Female</label><input v-model.number="editingWeekData.female" type="number" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm py-2 px-3" /></div>
+          <div><label class="block text-sm font-medium text-gray-700">Avg Fem</label><input v-model.number="editingWeekData.avg_fem" type="number" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm py-2 px-3" /></div>
+          <div><label class="block text-sm font-medium text-gray-700">M House PS %</label><input v-model.number="editingWeekData.m_house_ps" type="number" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm py-2 px-3" /></div>
+          <div><label class="block text-sm font-medium text-gray-700">Select HE %</label><input v-model.number="editingWeekData.select_he" type="number" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm py-2 px-3" /></div>
+          <div><label class="block text-sm font-medium text-gray-700">HHHE PS1</label><input v-model.number="editingWeekData.hhhe_ps1" type="number" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm py-2 px-3" /></div>
+          <div><label class="block text-sm font-medium text-gray-700">HHHE PS2</label><input v-model.number="editingWeekData.hhhe_ps2" type="number" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm py-2 px-3" /></div>
+          <div><label class="block text-sm font-medium text-gray-700">Depletion %</label><input v-model.number="editingWeekData.depletion" type="number" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm py-2 px-3" /></div>
+          <div><label class="block text-sm font-medium text-gray-700">Cumm Depl %</label><input v-model.number="editingWeekData.cumm_depl" type="number" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm py-2 px-3" /></div>
+          <div><label class="block text-sm font-medium text-gray-700">Livability %</label><input v-model.number="editingWeekData.livability" type="number" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm py-2 px-3" /></div>
+          <div><label class="block text-sm font-medium text-gray-700">Hand Wk HE</label><input v-model.number="editingWeekData.hand_wk_he" type="number" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm py-2 px-3" /></div>
+          <div><label class="block text-sm font-medium text-gray-700">HE/W/B</label><input v-model.number="editingWeekData.he_w_b" type="number" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm py-2 px-3" /></div>
+          <div><label class="block text-sm font-medium text-gray-700">HHHE Cumulative</label><input v-model.number="editingWeekData.hhhe_cumm" type="number" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm py-2 px-3" /></div>
         </div>
       </div>
-    </div>
+      <template #footer>
+        <div v-if="!showSuccessMessage" class="flex justify-between w-full">
+          <button v-if="!isCreateMode" @click="deleteWeek" class="btn bg-red-600 hover:bg-red-700">Delete</button>
+          <div class="flex justify-end gap-3 flex-grow">
+            <button class="btn bg-gray-200 text-gray-700 hover:bg-gray-300" @click="showWeekEditModal = false">Cancel</button>
+            <button class="btn btn-primary" @click="saveWeek" :disabled="isLoading">
+              <span v-if="isLoading">Saving...</span>
+              <span v-else>Save Changes</span>
+            </button>
+          </div>
+        </div>
+      </template>
+    </reusable-modal>
 
     <!-- CSV Upload Modal -->
     <div v-if="showUploadModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
@@ -154,6 +157,7 @@
 <script setup lang="ts">
 import { ref, computed } from '#imports'
 import Papa from 'papaparse'
+import ReusableModal from '~/components/ReusableModal.vue'
 
 interface StandardData {
   week: number; male: number; female: number; avg_fem: number; m_house_ps: number; select_he: number;
@@ -167,6 +171,18 @@ const standardsData = computed(() => apiData.value?.data || [])
 const showWeekEditModal = ref(false)
 const editingWeekData = ref<StandardData | null>(null)
 const isCreateMode = ref(false)
+const isLoading = ref(false)
+const showSuccessMessage = ref(false)
+
+const modalTitle = computed(() => {
+  if (isCreateMode.value) {
+    return 'Add New Week'
+  }
+  if (editingWeekData.value) {
+    return 'Edit Week ' + editingWeekData.value.week
+  }
+  return ''
+})
 
 const showUploadModal = ref(false)
 const uploadError = ref('')
@@ -180,18 +196,21 @@ function openAddWeekModal() {
     week: nextWeek, male: 0, female: 0, avg_fem: 0, m_house_ps: 0, select_he: 0, hhhe_ps1: 0, hhhe_ps2: 0,
     depletion: 0, cumm_depl: 0, livability: 100, hand_wk_he: 0, he_w_b: 0, hhhe_cumm: 0
   }
+  showSuccessMessage.value = false
   showWeekEditModal.value = true
 }
 
 function openWeekEditor(item: StandardData) {
   isCreateMode.value = false
   editingWeekData.value = structuredClone(item)
+  showSuccessMessage.value = false
   showWeekEditModal.value = true
 }
 
 async function saveWeek() {
   if (!editingWeekData.value) return
 
+  isLoading.value = true
   const method = isCreateMode.value ? 'POST' : 'PUT'
   const url = isCreateMode.value
     ? '/api/standards/week'
@@ -203,10 +222,16 @@ async function saveWeek() {
       headers: { 'Content-Type': 'application/json' },
       body: editingWeekData.value
     })
-    showWeekEditModal.value = false
-    await refreshNuxtData()
+    showSuccessMessage.value = true
+    setTimeout(async () => {
+      showWeekEditModal.value = false
+      showSuccessMessage.value = false // Reset for next time
+      await refreshNuxtData()
+    }, 2000)
   } catch (error) {
     console.error('Error saving week:', error)
+  } finally {
+    isLoading.value = false
   }
 }
 
